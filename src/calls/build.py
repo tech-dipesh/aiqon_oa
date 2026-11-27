@@ -2,6 +2,9 @@ import sys
 
 import duckdb
 
+from src.data.config import NAMES
+from src.data.days import span
+
 CELL = 0.005
 SLOW = 0.5
 MOVING = 3
@@ -14,14 +17,15 @@ DAYS = 30
 CONG = 50
 
 def main():
-    start, end = sys.argv[1:3] if len(sys.argv) > 2 else ("2024-01-01", "2024-12-31")
+    start, end = sys.argv[1:3] if len(sys.argv) > 2 else span()
+    print("days", start, "to", end)
     con = duckdb.connect()
     con.execute(f"""create table pts as
         select mmsi, t, lat, lon, sog, try_cast(status as integer) as status, try_cast(type as integer) as type,
             nullif(length, 0) as length, nullif(draft, 0) as draft, port,
             cast(floor(lat / {CELL}) as int) as ci, cast(floor(lon / {CELL}) as int) as cj
         from read_parquet('data/raw/*.parquet')
-        where mmsi between 200000000 and 799999999 and t >= '{start}' and t < date '{end}' + 1""")
+        where mmsi between 200000000 and 799999999 and port in ({NAMES}) and t >= '{start}' and t < date '{end}' + 1""")
     con.execute(f"""create table zones as
         select port, ci, cj, count(*) as pts, count(distinct mmsi) as ships from pts where sog < {SLOW}
         group by all
@@ -59,6 +63,7 @@ def main():
         from base where normal_h is not null order by entry""")
     con.execute("copy done to 'data/calls.parquet' (format parquet)")
     con.execute("copy zones to 'data/zones.parquet' (format parquet)")
+    con.execute("copy visits to 'data/visits.parquet' (format parquet)")
     visits, berthed, labelled = (con.sql(f"select count(*) from {t}").fetchall()[0][0] for t in ("visits", "calls", "done"))
     print("visits", visits, "berthed", berthed, "labelled", labelled)
     con.sql("select port, count(*) as zones from zones group by 1 order by 1").show()
