@@ -2,7 +2,7 @@
 name = "aiqon-oa"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["duckdb>=2.0.1"]
+dependencies = ["duckdb>=2.0.1", "lightgbm>=4.6.0", "scikit-learn>=1.7.0"]
 
 [project.scripts]
 probe = "src.data.probe:main"
@@ -11,6 +11,7 @@ calls = "src.calls.build:main"
 weather = "src.weather.pull:main"
 features = "src.features.build:main"
 prep = "src.prep:main"
+train = "src.model.train:main"
 
 [build-system]
 requires = ["hatchling"]
