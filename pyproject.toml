@@ -7,6 +7,7 @@ dependencies = ["duckdb>=2.0.1"]
 [project.scripts]
 probe = "src.data.probe:main"
 pull = "src.data.pull:main"
+calls = "src.calls.build:main"
 
 [build-system]
 requires = ["hatchling"]

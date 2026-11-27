@@ -26,6 +26,6 @@ def main():
         began = time.time()
         src = f"read_parquet('{URL.format(d=day)}')"
         con.execute(f"copy (select * from (select {cols}, case {port} end as port from {src} where {cargo(c)}) where port is not null) to '{tmp}' (format parquet)")
-        tmp.rename(out)
+        tmp.replace(out)
         rows = con.execute(f"select count(*) from read_parquet('{out}')").fetchone()[0]
         print(day, rows, "rows", round(time.time() - began), "s")
