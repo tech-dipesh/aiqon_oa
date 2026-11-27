@@ -1,5 +1,4 @@
 import json
-from pathlib import Path
 
 import duckdb
 import lightgbm as lgb
@@ -13,9 +12,8 @@ from sklearn.metrics import (
 )
 
 from src.data.config import PORTS
-from src.model.core import FEATURES, MISS
+from src.model.core import FEATURES, MISS, OUT
 
-OUT = Path("data/model")
 PARAMS = {"num_leaves": 8, "min_data_in_leaf": 15, "learning_rate": 0.05, "feature_fraction": 0.8, "bagging_fraction": 0.8, "bagging_freq": 1, "lambda_l2": 1.0, "seed": 7, "verbose": -1}
 ROUNDS = 150
 

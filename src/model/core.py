@@ -1,3 +1,6 @@
+from pathlib import Path
+
+OUT = Path("data/model")
 FEATURES = ["queue_now", "moored_now", "moving_now", "utilization", "arrivals_6h", "arrivals_24h", "recent_pct", "normal_h", "length", "draft", "type", "sog0", "hour", "dow", "wind", "gust", "wave", "port_id"]
 MISS = 3
 
