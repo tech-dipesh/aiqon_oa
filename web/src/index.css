@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@theme {
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+  --color-ink: #111111;
+  --color-mute: #5f5f5f;
+}
+@layer base {
+  button:not(:disabled), [role="button"]:not(:disabled), select, option, input[type="radio"], input[type="checkbox"] { cursor: pointer; }
+}
