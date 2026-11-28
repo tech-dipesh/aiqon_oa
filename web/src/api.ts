@@ -34,4 +34,6 @@ export const load = async (port: string) => {
   return { defaults, vals, result: await predict(port, vals) }
 }
 
-export const message = (err: unknown) => (err instanceof Error && err.message === "422" ? "Please check the numbers." : "Could not check. Is the API running?")
+const WORDS: Record<string, string> = { "422": "Please check the numbers.", "503": "No model yet. Run: uv run train" }
+
+export const message = (err: unknown) => WORDS[err instanceof Error ? err.message : ""] ?? "Could not check. Is the API running?"

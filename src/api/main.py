@@ -1,7 +1,10 @@
 from typing import Literal
+
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+
 from src.data.config import PORTS
 from src.model.predict import defaults, predict
 
@@ -14,6 +17,10 @@ class Query(BaseModel):
     utilization: float | None = Field(None, ge=0, le=2)
     wind: float | None = Field(None, ge=0, le=60)
     wave: float | None = Field(None, ge=0, le=15)
+
+@app.exception_handler(FileNotFoundError)
+def no_model(_req: Request, _err: FileNotFoundError):
+    return JSONResponse({"error": "no trained model yet, run: uv run train"}, status_code=503)
 
 @app.get("/defaults")
 def get_defaults():
