@@ -2,34 +2,34 @@ import numpy as np
 
 DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 TEXT = {
-    "queue_now": "{v:.0f} vessel{s} already waiting outside the berths",
-    "moored_now": "{v:.0f} vessel{s} at berth right now",
-    "moving_now": "{v:.0f} vessel{s} moving in the port area",
-    "utilization": "berths are {v:.0%} full against their recent peak",
-    "arrivals_6h": "{v:.0f} vessel{s} arrived in the last 6 hours",
-    "arrivals_24h": "{v:.0f} vessel{s} arrived in the last 24 hours",
-    "recent_pct": "recent calls ran {v:+.0f}% against normal",
-    "normal_h": "this port's normal wait is {v:.1f} h",
-    "length": "a vessel {v:.0f} m long",
-    "draft": "a draft of {v:.1f} m",
-    "type": "cargo type code {v:.0f}",
-    "sog0": "an approach speed of {v:.1f} knots",
-    "hour": "arrival around {v:.0f}:00 local time",
-    "dow": "arrival on a {day}",
+    "queue_now": "{v:.0f} ship{s} waiting",
+    "moored_now": "{v:.0f} ship{s} at berth",
+    "moving_now": "{v:.0f} ship{s} moving nearby",
+    "utilization": "berths are {v:.0%} full",
+    "arrivals_6h": "{v:.0f} ship{s} came in the last 6 hours",
+    "arrivals_24h": "{v:.0f} ship{s} came in the last day",
+    "recent_pct": "recent waits were {v:+.0f}% against normal",
+    "normal_h": "normal wait here is {v:.1f} hours",
+    "length": "a ship {v:.0f} m long",
+    "draft": "a ship with a {v:.1f} m draft",
+    "type": "cargo type {v:.0f}",
+    "sog0": "arriving at {v:.1f} knots",
+    "hour": "arriving around {v:.0f}:00",
+    "dow": "arriving on a {day}",
     "wind": "wind at {v:.1f} m/s",
     "gust": "gusts at {v:.1f} m/s",
     "wave": "waves of {v:.1f} m",
 }
-BUSY = "Berths are busy. Check berth availability before the vessel sails in."
-BUNCH = "Several vessels are arriving together. Consider shifting the arrival time to avoid the bunching."
-WEATHER = "Weather may slow pilots and tugs. Check the pilot boarding window."
+BUSY = "Berths are busy. Check the berth before the ship arrives."
+BUNCH = "Many ships are arriving together. Try a different arrival time."
+WEATHER = "Bad weather may slow the ship. Check the pilot time."
 ACTION = {
-    "queue_now": "Expect holding outside the port. Ask the agent to reconfirm the berth slot and warn the consignee.",
+    "queue_now": "Expect a delay. Ask the agent to confirm the berth.",
     "moored_now": BUSY,
     "utilization": BUSY,
     "arrivals_6h": BUNCH,
     "arrivals_24h": BUNCH,
-    "recent_pct": "The port has been running slow lately. Plan for the delay range, not the normal time.",
+    "recent_pct": "The port is running slow. Plan for the longer wait.",
     "wind": WEATHER,
     "gust": WEATHER,
     "wave": WEATHER,
@@ -39,5 +39,5 @@ def explain(features: list[str], row: np.ndarray, contrib: np.ndarray, alert: bo
     ranked = sorted((j for j, f in enumerate(features) if f in TEXT and not np.isnan(row[j])), key=lambda j: -abs(contrib[j]))[:3]
     factors = [{"feature": features[j], "effect": "up" if contrib[j] > 0 else "down", "text": TEXT[features[j]].format(v=row[j], day=DAYS[int(row[j]) % 7], s="" if round(row[j]) == 1 else "s")} for j in ranked]
     up = next((f["feature"] for f in factors if f["effect"] == "up"), "")
-    if not alert: return factors, "Normal wait expected. No action needed."
-    return factors, ACTION.get(up, "Plan for the delay range shown.")
+    if not alert: return factors, "Normal wait expected. Nothing to do."
+    return factors, ACTION.get(up, "Plan for the longer wait.")
